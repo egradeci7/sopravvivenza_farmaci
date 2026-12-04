@@ -32,6 +32,12 @@ input,button{font:inherit;color:inherit}
 .top h1{margin:0;font-size:clamp(24px,3.4vw,38px);line-height:1.05;font-weight:800;letter-spacing:-.02em;color:var(--em);text-wrap:balance}
 .disc{margin:8px 0 0;font-size:14px;color:var(--mute);max-width:78ch}
 .disc b{color:var(--ink);font-weight:700}
+.by{margin:4px 0 0;font-size:16px;font-weight:800;color:var(--ink);letter-spacing:.01em}
+.legal{margin-top:10px;max-width:86ch;border:1.5px solid var(--edge);border-radius:8px;background:var(--card)}
+.legal summary{min-height:44px;display:flex;align-items:center;padding:8px 14px;font-size:15px;font-weight:800;color:var(--em);cursor:pointer}
+.legal summary:focus-visible{outline:2px solid var(--em);outline-offset:2px}
+.legal p{margin:0;padding:0 14px 10px;font-size:14px;line-height:1.5;color:var(--ink)}
+.legal p:last-child{padding-bottom:14px}
 .bar{position:sticky;top:0;z-index:6;background:var(--bg);display:flex;align-items:center;gap:0 18px;padding:0 max(4vw,16px);border-bottom:2px solid var(--emk)}
 .srch{position:relative;flex:0 0 300px;padding:8px 0}
 #q{width:100%;height:44px;padding:0 12px;border:1.5px solid var(--edge);border-radius:6px;background:var(--card);font-size:16px}
@@ -51,7 +57,17 @@ input,button{font:inherit;color:inherit}
 .tabs a:focus-visible{outline:2px solid var(--em);outline-offset:-2px}
 @media(max-width:760px){.bar{flex-direction:column;align-items:stretch}.srch{flex:none}.tabs a{padding:11px 10px 9px}}
 </style>
-<header class="top"><h1>sopravvivenza farmaci in emergenza</h1><p class="disc"><b>Ad uso personale del proprietario.</b> Eventuali errori o proposte di modifiche critiche vanno segnalati al proprietario.</p></header>
+<header class="top"><h1>sopravvivenza farmaci in emergenza</h1><p class="by">by LOKI</p><p class="disc"><b>Ad uso personale del proprietario.</b> Eventuali errori o proposte di modifiche critiche vanno segnalati al proprietario.</p><details class="legal"><summary>Avvertenze legali e limitazione di responsabilità</summary>
+<p><b>1. Natura dello strumento.</b> Questa pagina è uno strumento di calcolo realizzato dall'autore per uso personale e reso accessibile ad altri a titolo gratuito, a solo scopo informativo e di supporto. È destinata esclusivamente a medici e professionisti sanitari abilitati, non a pazienti né a personale non sanitario.</p>
+<p><b>2. Non è un dispositivo medico certificato.</b> La pagina non è stata valutata, certificata né marcata CE come dispositivo medico ai sensi del Regolamento (UE) 2017/745 e non è autorizzata da alcuna autorità sanitaria.</p>
+<p><b>3. Non sostituisce il giudizio clinico.</b> Valori, dosi, diluizioni e note riportati non sostituiscono il giudizio clinico, il Riassunto delle Caratteristiche del Prodotto (RCP) dei farmaci, le linee guida vigenti né i protocolli della struttura in cui si opera. Ogni decisione diagnostica e terapeutica, compresi la scelta del farmaco, la dose, la diluizione, la via e la velocità di somministrazione, è rimessa esclusivamente alla valutazione e alla discrezionalità del medico che la assume, sotto la sua piena ed esclusiva responsabilità professionale.</p>
+<p><b>4. Obbligo di verifica.</b> Chi utilizza la pagina è tenuto a verificare in modo autonomo ogni risultato prima di qualsiasi impiego clinico. I contenuti possono contenere errori di calcolo, di trascrizione o di aggiornamento e riflettono le fonti disponibili alla data indicata in fondo alla pagina.</p>
+<p><b>5. Esclusione di garanzie.</b> I contenuti sono forniti «così come sono», senza alcuna garanzia, espressa o implicita, di esattezza, completezza, aggiornamento o idoneità a uno scopo specifico.</p>
+<p><b>6. Limitazione di responsabilità.</b> Nei limiti massimi consentiti dalla legge, e fatti salvi i limiti inderogabili previsti dall'art. 1229 del Codice civile, l'autore non risponde di alcun danno, diretto o indiretto, subito da pazienti, utilizzatori o terzi in conseguenza dell'uso, dell'uso improprio o del mancato uso della pagina e dei suoi contenuti.</p>
+<p><b>7. Accettazione.</b> L'accesso alla pagina e il suo utilizzo comportano la lettura e l'accettazione integrale delle presenti avvertenze. Chi non le accetta deve astenersi dall'utilizzarla.</p>
+<p><b>8. Segnalazioni e modifiche.</b> Errori, imprecisioni o proposte di modifica vanno segnalati all'autore, che si riserva di correggere, modificare o rimuovere i contenuti in qualsiasi momento e senza preavviso.</p>
+<p><b>9. Legge applicabile.</b> Le presenti avvertenze sono regolate dalla legge italiana.</p>
+</details></header>
 <div class="bar" id="bar"><div class="srch"><input id="q" type="search" placeholder="Cerca farmaco…" autocomplete="off" spellcheck="false" aria-label="Cerca farmaco" aria-controls="sr" aria-autocomplete="list"><div id="sr" class="sr" role="listbox" hidden></div></div><nav class="tabs" id="tabs"></nav></div>
 <style>
 main{padding:0 max(4vw,16px) 48px;max-width:1280px;margin:0 auto}
@@ -109,7 +125,7 @@ main{padding:0 max(4vw,16px) 48px;max-width:1280px;margin:0 auto}
 .foot{max-width:1280px;margin:0 auto;padding:18px max(4vw,16px) 32px;border-top:2px solid var(--emk);font-size:14px;color:var(--mute)}
 </style>
 <main id="app"></main>
-<footer class="foot">I valori e i riferimenti sono aggiornati al 1/12/2026. Versione 1.0.</footer>
+<footer class="foot">I valori e i riferimenti sono aggiornati al 4/12/2026. Versione 1.1.</footer>
 <script>
 {
 const MISS=new Error('miss'),VAL=new Error('val');
