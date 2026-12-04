@@ -125,7 +125,7 @@ main{padding:0 max(4vw,16px) 48px;max-width:1280px;margin:0 auto}
 .foot{max-width:1280px;margin:0 auto;padding:18px max(4vw,16px) 32px;border-top:2px solid var(--emk);font-size:14px;color:var(--mute)}
 </style>
 <main id="app"></main>
-<footer class="foot">I valori e i riferimenti sono aggiornati al 4/12/2026. Versione 1.1.</footer>
+<footer class="foot">I valori e i riferimenti sono aggiornati al 4/12/2026. Versione 1.2.</footer>
 <script>
 {
 const MISS=new Error('miss'),VAL=new Error('val');
@@ -225,6 +225,15 @@ T('KETAMINA',[
  {f:()=>P()*g('se_kev')/50,u:'ml pura',c:'E29'},
  {f:()=>g('se_kim')*P()/50,u:'ml bolo IM',n:'Dose bolo IM: 4-6 mg/kg',c:'E30'},
  {n:'Epilessia: 1,5mg/kg in bolo + 0,1-4mg/kg/h IC'}]),
+T('FENTANIL INFUSIONE CONTINUA',[
+ {l:'CONCENTRAZIONE (mcg/ml)',i:['se_fc',50],d:'Non diluito 50 mcg/ml, oppure diluito in SF o G5%',n:'ml/ora = dose desiderata (mcg/ora) / concentrazione (mcg/ml)',m:'Pompa a velocità controllata, preferibilmente su linea dedicata.'},
+ {l:'DOSE (mcg/kg/h)',i:['se_fd',1],f:()=>P()*g('se_fd'),u:'mcg/h',n:'Adulto opioid-naïve: partire dal limite inferiore del protocollo locale, con rivalutazioni frequenti e incrementi graduali.',c:'NEW',mod:1},
+ {f:()=>P()*g('se_fd')/g('se_fc'),u:'ml/h',n:'Nel paziente opioid-naïve la titolazione iniziale con boli intermittenti è in genere più sicura della partenza con una velocità continua elevata.',c:'NEW',mod:1},
+ {d:'Range indicativo 1-10 mcg/kg/h (SIAARTI-SICP 2023)',f:()=>[P()*1,P()*10],u:'mcg/h',n:'Il range 1-10 mcg/kg/h è indicativo e non una dose iniziale universale: non applicare automaticamente il range massimo.',c:'NEW',mod:1},
+ {f:()=>[P()*1/g('se_fc'),P()*10/g('se_fc')],u:'ml/h',c:'NEW',mod:1},
+ {d:'Bolo rescue 25-100 mcg',f:()=>[25/g('se_fc'),100/g('se_fc')],u:'ml',n:'Dosi da individualizzare in base a risposta clinica e tollerabilità. Rivalutare risposta ed eventuale necessità di altri boli nei minuti successivi.',c:'NEW',mod:1},
+ {d:'Bolo rescue se già in trattamento con oppioidi: 10-20% della dose nelle 24 ore (calcolato sulla dose impostata sopra)',f:()=>[P()*g('se_fd')*24*0.1,P()*g('se_fd')*24*0.2],u:'mcg',n:'Nel paziente non tollerante serve una dose più cauta, definita dal protocollo palliativo locale.',c:'NEW',mod:1},
+ {f:()=>[P()*g('se_fd')*24*0.1/g('se_fc'),P()*g('se_fd')*24*0.2/g('se_fc')],u:'ml',c:'NEW',mod:1}]),
 H('CURARI'),
 T('BROMURO DI ROCURONIO (ESMERON)',[
  {d:'1 fl pura (50mg/5ml)-->10 mg/ml (se obeso 2 fl pure)',f:()=>0.6*P()/10,u:'ml intubazione',n:'Intubazione: 0,6 mg/kg',c:'E39'},
