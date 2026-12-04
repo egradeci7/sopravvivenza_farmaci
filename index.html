@@ -129,7 +129,7 @@ main{padding:0 max(4vw,16px) 48px;max-width:1280px;margin:0 auto}
 .foot{max-width:1280px;margin:0 auto;padding:18px max(4vw,16px) 32px;border-top:2px solid var(--emk);font-size:14px;color:var(--mute)}
 </style>
 <main id="app"></main>
-<footer class="foot">I valori e i riferimenti sono aggiornati al 4/12/2026. Versione 1.4.</footer>
+<footer class="foot">I valori e i riferimenti sono aggiornati al 4/12/2026. Versione 1.5.</footer>
 <script>
 {
 const MISS=new Error('miss'),VAL=new Error('val');
@@ -363,14 +363,14 @@ T('ARGIPRESSINA (EMPRESSIN)',[
 {const P=()=>g('an_P');const mdie=()=>g('an_mor')*24;
 CH.push({id:'analgesia',sheet:'ANALGESIA E EQUIANALGESIA',title:'ANALGESICI',head:[{id:'an_P',l:'PESO PAZIENTE',req:1}],blocks:[
 T('MORFINA',[
- {l:'ml/h',i:['an_mor',3],d:'5 fl (10mg/ml) + 45 cc SF--> 1 mg/ml',f:mdie,u:'mg/die',n:'Dosaggio: 0,1mg/kg come bolo (ogni 6 ore)',m:'ALERT: fa accumulo',c:'E8'},
- {d:'1 fl (10 mg/ml) +9 cc SF---> 1 mg/ml',f:()=>0.1*P(),u:'mg bolo (0,1 mg/kg)',n:'Ripetibile dopo 5 min a dosaggio ridotto del 50%',c:'E10'},
+ {l:'ml/h',i:['an_mor',3],d:'5 fl (10mg/ml) + 45 cc SF--> 1 mg/ml',f:mdie,u:'mg/die',n:'Dosaggio: 0,05-0,1 mg/kg come bolo, max 10 mg (ogni 6 ore)',m:'ALERT: fa accumulo',c:'E8'},
+ {d:'1 fl (10 mg/ml) +9 cc SF---> 1 mg/ml',f:()=>[Math.min(0.05*P(),10),Math.min(0.1*P(),10)],u:'mg bolo (0,05-0,1 mg/kg, max 10 mg)',n:'Ripetibile dopo 5 min a dosaggio ridotto del 50%',c:'E10',mod:1},
  {l:'DOSE RESCUE 30%',f:()=>1/6*(mdie()+mdie()/100*30),n:'Dimezza e titola soprattutto nel vecchio',c:'C11'},
  {l:'DOSE RESCUE 50%',f:()=>1/6*(mdie()+mdie()/100*50),c:'C12'}]),
 T('FENTANYL',[
  {l:'ml/h',i:['an_fen',2],d:'10 fl (100mcg/2 ml) + 30 ml SF --> 20 mcg/ml',f:()=>20*g('an_fen')/P(),u:'mcg/kg/h',n:'Dosaggio abituale 0,7-2 mcg/kg/h',c:'E15'},
  {d:'10 fl (100mcg/2 ml) puro--> 50 mcg/ml',f:()=>50*g('an_fen')/P(),u:'mcg/kg/h',c:'E16'},
- {d:'Bolo: 2 fl (100mcg/2ml) puro-->50 mcg/ml',f:()=>P()*1.5/50,u:'ml',n:'Dosaggio abituale: 1,5 mcg/kg (negli anziani la metà)',c:'E17'},
+ {d:'Bolo: 2 fl (100mcg/2ml) puro-->50 mcg/ml',f:()=>[Math.min(P()*0.5,100)/50,Math.min(P()*1,100)/50],u:'ml',n:'Dosaggio abituale: 0,5-1 mcg/kg, max 100 mcg (negli anziani la metà)',c:'E17',mod:1},
  {d:'NB: IL DOSAGGIO INTRANASALE È LO STESSO!!! SOMMINISTRA DOSE ACCESSORIA DOPO 2 MINUTI'}]),
 T('KETAMINA',[
  {l:'ml/h',i:['an_ket',2],d:'2 fl (100mg/2ml) in 36 cc SF -->5 mg/ml',f:()=>0.15*P()/5,u:'ml',n:'Dosaggio bolo: 0,15 mg/kg',c:'E21'},
@@ -471,7 +471,7 @@ T('POTASSIO CORRETTO PER ACIDOSI',[
 T('PRESSIONE ARTERIOSA MEDIA (PAM)',[
  {l:'PRESSIONE SISTOLICA',i:['bi_pas',90]},
  {l:'PRESSIONE DIASTOLICA',i:['bi_pad',40],d:'PAM',f:()=>(g('bi_pas')+2*g('bi_pad'))/3,u:'mmhg',c:'E62'},
- {l:'ETÀ (fino a 16 anni)',i:['bi_eta',16],d:'PAM NORMALE PEDIATRICA',f:()=>55+1.5*g('bi_eta'),c:'E63'},
+ {l:'ETÀ (fino a 16 anni)',i:['bi_eta','',1],d:'PAM NORMALE PEDIATRICA',f:()=>55+1.5*g('bi_eta'),c:'E63'},
  {d:'PAM TARGET PEDIATRICA',f:()=>40+1.5*g('bi_eta'),c:'E64'}]),
 T('OSMOLARITÀ URINARIA',[
  {l:'PESO SPECIFICO URINA (ULTIME 2 CIFRE)',i:['bi_ps',40],f:()=>g('bi_ps')*35,u:'osmolarità urinaria',c:'D67'}])]});}
@@ -580,9 +580,9 @@ const ideal=(E)=>T('',[
  {l:'PESO IDEALE (Età 3-6 mesi)',f:()=>(E()+9)/2,u:'kg',c:'F4'},
  {l:'PESO IDEALE (età 1-6 anni)',f:()=>E()*2+8,u:'kg',c:'F5'},
  {l:'PESO IDEALE (età 7-12 anni)',f:()=>(E()*7-5)/2,u:'kg',c:'F6'}]);
-const ageE=p=>{const tm=g(p+'_Ea')*12+g(p+'_Em');return tm<12?tm:tm/12};
+const ageE=p=>{if(!el(p+'_Ea').value.trim()&&!el(p+'_Em').value.trim())throw MISS;const tm=g(p+'_Ea')*12+g(p+'_Em');return tm<12?tm:tm/12};
 const ageY=p=>{if(!el(p+'_Ea').value.trim()&&!el(p+'_Em').value.trim())return null;return (g(p+'_Ea')*12+g(p+'_Em'))/12};
-const pedHead=(p,eta)=>[{id:p+'_Ea',l:'ETÀ (anni)',def:eta,sm:1},{id:p+'_Em',l:'ETÀ (mesi)',def:'',sm:1},{id:p+'_P',l:'PESO PAZIENTE',req:1}];
+const pedHead=(p,eta)=>[{id:p+'_Ea',l:'ETÀ (anni)',def:'',sm:1,hl:1},{id:p+'_Em',l:'ETÀ (mesi)',def:'',sm:1},{id:p+'_P',l:'PESO PAZIENTE',req:1}];
 
 /* PALS */
 {const P=()=>g('pa_P'),E=()=>ageE('pa');
@@ -613,7 +613,8 @@ T('CALCIO',[
  {d:'Calcio cloruro 10% (100 mg/mL)',f:()=>Math.min(P()*0.2,10),u:'ml',n:'Dose: 0,2 mL/kg (~20 mg/kg). Dose massima: 10 mL (1 g)',m:"Contiene circa il triplo del calcio elementare rispetto al gluconato; preferibile su accesso venoso centrale o intraosseo per l'alto rischio di necrosi tissutale in caso di stravaso.",c:'E35',mod:1},
  {d:'Calcio gluconato 10% (100 mg/mL)',f:()=>Math.min(P()*0.5,20),u:'ml',n:'Dose: 0,5 mL/kg (~50 mg/kg). Dose massima: 20 mL (2 g)',m:'Preferibile su accesso venoso periferico perché meno irritante per i tessuti; infondere lentamente (3–5 minuti).',c:'E36',mod:1}]),
 T('GLUCOSIO 10%',[
- {l:'IPOGLICEMIA',d:'Bolo: 2-4 ml/kg di glucosio 10%',f:()=>4*P(),u:'ml (4ml/kg)',c:'E40'}]),
+ {l:'IPOGLICEMIA',d:'Bolo: 0,2-0,3 g/kg di glucosio 10% (= 2-3 ml/kg)',f:()=>[Math.min(0.2*P(),25),Math.min(0.3*P(),25)],u:'g (max 25 g)',c:'E40',mod:1},
+ {f:()=>[Math.min(0.2*P(),25)/0.1,Math.min(0.3*P(),25)/0.1],u:'ml di glucosio 10%',c:'E40b',mod:1}]),
 T('SALBUTAMOLO (BRONCOVALEAS)',[
  {d:'Broncovaleas 0,5% 15 ml--->1 gtt=0,25',f:()=>0.15*P()/0.25,u:'gtt',n:'Dosaggio adulti: almeno 10 gtt (2,5 mg)',c:'E43'},
  {n:'Dosaggio pediatrico: 0,15 mg/kg/dose (10 gtt se peso>15)'}]),
@@ -782,7 +783,7 @@ function logTable(){
  return `<section class="blk"><div class="scroll"><table class="t log"><thead><tr><th>DATA</th><th>ORA</th><th>APTT RATIO</th><th colspan="6">VELOCITÀ INFUSIONE</th><th>FIRMA MED</th><th>FIRMA INF</th></tr></thead><tbody>${b}</tbody></table></div></section>`;
 }
 function chapter(ch){
- const head=ch.head.map(h=>`<div class="hf"><label for="${h.id}">${esc(h.l)}</label>${inputHtml(h.id,h.def??'',h.req,h.txt,h.sm?' sm':'')}${h.hint?`<small>${esc(h.hint)}</small>`:''}</div>`).join('');
+ const head=ch.head.map(h=>`<div class="hf"><label for="${h.id}">${esc(h.l)}</label>${inputHtml(h.id,h.def??'',h.req,h.txt,(h.sm?' sm':'')+(h.hl?' req':''))}${h.hint?`<small>${esc(h.hint)}</small>`:''}</div>`).join('');
  const body=ch.blocks.map(b=>{
   if(b.h)return `<h2 class="grp">${esc(b.h)}</h2>`;
   if(b.eq)return eqTable(ch.sheet);
