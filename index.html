@@ -79,6 +79,7 @@ main{padding:0 max(4vw,16px) 48px;max-width:1280px;margin:0 auto}
 .hf label{font-size:13px;font-weight:700}
 .hf small{font-size:13px;color:var(--mute)}
 .hf .in{width:150px;height:48px;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.hf .in.sm{width:110px}
 .hf .in.txt{width:260px;font-size:17px;font-weight:500}
 .in{height:44px;width:6.2em;padding:0 10px;font-size:16px;border:1.5px solid var(--edge);border-radius:6px;background:var(--card)}
 .in:focus{outline:3px solid color-mix(in srgb,var(--em) 45%,transparent);outline-offset:1px}
@@ -107,7 +108,7 @@ main{padding:0 max(4vw,16px) 48px;max-width:1280px;margin:0 auto}
 .pt{padding:3px 14px 3px 30px;font-size:15px;position:relative;max-width:90ch}
 .pt::before{content:"";position:absolute;left:16px;top:.8em;width:5px;height:5px;border-radius:50%;background:var(--ink)}
 .pt:last-child{padding-bottom:12px}
-@media(max-width:760px){.r{grid-template-columns:minmax(0,1fr);gap:4px}.r>div:empty{display:none}.cht{margin-top:16px;font-size:22px}.chead{padding:8px 0 10px}.hin{gap:8px 14px}.hf .in{width:130px;height:44px;font-size:20px}.hf .in.txt{width:min(100%,240px)}}
+@media(max-width:760px){.r{grid-template-columns:minmax(0,1fr);gap:4px}.r>div:empty{display:none}.cht{margin-top:16px;font-size:22px}.chead{padding:8px 0 10px}.hin{gap:8px 14px}.hf .in{width:118px;height:44px;font-size:20px}.hf .in.sm{width:92px}.hf .in.txt{width:min(100%,240px)}}
 </style>
 <style>
 .scroll{overflow-x:auto}
@@ -128,7 +129,7 @@ main{padding:0 max(4vw,16px) 48px;max-width:1280px;margin:0 auto}
 .foot{max-width:1280px;margin:0 auto;padding:18px max(4vw,16px) 32px;border-top:2px solid var(--emk);font-size:14px;color:var(--mute)}
 </style>
 <main id="app"></main>
-<footer class="foot">I valori e i riferimenti sono aggiornati al 4/12/2026. Versione 1.3.</footer>
+<footer class="foot">I valori e i riferimenti sono aggiornati al 4/12/2026. Versione 1.4.</footer>
 <script>
 {
 const MISS=new Error('miss'),VAL=new Error('val');
@@ -207,17 +208,119 @@ const MEU=[
 ];
 const MEUAL={"diazepam": "valium micropam", "naloxone": "narcan nyxoid", "atropina-op": "", "idrocortisone": "flebocortid solu-cortef cortisone", "prometazina": "farganesse antistaminico", "fisiologica": "nacl cloruro di sodio cristalloidi liquidi", "ringer": "cristalloidi liquidi", "penicillina": "penicillina g meningococco", "metronidazolo": "flagyl"};
 const meuK=x=>x.toLocaleString('it-IT',{maximumFractionDigits:x<1?2:x<100?1:0});
-function meuBlock(d,mode,P){
- const rows=[{cat:d.cat}];
- for(const i of d.ind){const s=mode==='a'?i.a:i.p;
-  if(!s){rows.push({l:i.t,d:'Via: '+i.r,n:'Non previsto per il paziente '+(mode==='a'?'adulto':'pediatrico')+'.'});continue}
-  const dose=()=>{if(s.fn)return{v:s.fn(P(),null),cap:false};if(s.f)return{v:s.f,cap:false};let cap=false;let v=s.k.map(k=>k*P());if(s.max!=null)v=v.map(x=>{if(x>s.max){cap=true;return s.max}return x});return{v,cap}};
+function meuRows(d,mode,P,A,idx){
+ const rows=[];
+ d.ind.forEach((i,j)=>{if(idx&&!idx.includes(j))return;const s=mode==='a'?i.a:i.p;
+  if(!s){rows.push({l:i.t,d:'Via: '+i.r,n:'Non previsto per il paziente '+(mode==='a'?'adulto':'pediatrico')+'.'});return}
+  if(i.inf){
+   rows.push({l:i.t,d:'Via: '+i.r,f:()=>s.k,u:'mcg/kg/min',m:s.note,c:'MEU',mod:1});
+   for(const [c,lab] of (i.c||[]))rows.push({d:'Concentrazione '+lab,f:()=>s.k.map(k=>k*P()*60/c),u:'mL/h',c:'MEU',mod:1});
+   return}
+  const dose=()=>{if(s.fn)return{v:s.fn(P(),A?A():null),cap:false};if(s.f)return{v:s.f,cap:false};let cap=false;let v=s.k.map(k=>k*P());if(s.max!=null)v=v.map(x=>{if(x>s.max){cap=true;return s.max}return x});return{v,cap}};
   rows.push({l:i.t,d:'Via: '+i.r,f:dose,u:i.u,cap:1,n:s.k?`${s.k.map(meuK).join('–')} ${i.u}/kg${s.max!=null?' · max '+meuK(s.max)+' '+i.u:''}`:undefined,m:s.note,c:'MEU',mod:1});
   for(const [c,lab] of (i.c||[]))rows.push({d:'Concentrazione '+lab,f:()=>dose().v.map(x=>x/c),u:'mL',c:'MEU',mod:1});
- }
- return {t:d.n.toUpperCase().replace('NACL','NaCl'),rows,al:d.n+' '+d.cat+' '+(MEUAL[d.id]||'')};
+ });
+ return rows;
+}
+function meuBlock(d,mode,P,A,idx){
+ return {t:d.n.toUpperCase().replace('NACL','NaCl'),rows:[{cat:d.cat},...meuRows(d,mode,P,A,idx)],al:d.n+' '+d.cat+' '+(MEUAL[d.id]||''),nm:d.n};
 }
 const meuSorted=()=>[...MEU].sort((x,y)=>x.n.localeCompare(y.n,'it'));
+/* Indicazioni mancanti di farmaci già presenti, dati copiati senza modifiche da farmaci_meu */
+const MEU2=[
+{id:'morfina',n:'Morfina',cat:'Analgesici e sedativi',ind:[
+ {t:'Analgesia',r:'EV',u:'mg',c:[[1,'1 mg/mL (10 mg in 10 mL)'],[10,'10 mg/mL (fiala pura)']],
+  a:{k:[0.05,0.1],max:10,note:'Titolare a boli di 2–4 mg ogni 5–10 min. Tenere pronto il naloxone.'},
+  p:{k:[0.05,0.1],max:5,note:'Titolare ogni 5–10 min. Monitorare FR e SpO₂.'}}]},
+{id:'ketamina',n:'Ketamina',cat:'Analgesici e sedativi',ind:[
+ {t:'Analgesia sub-dissociativa',r:'EV lenta',u:'mg',c:[[10,'10 mg/mL (diluita)'],[50,'50 mg/mL']],
+  a:{k:[0.1,0.3],max:30,note:'In 10–15 min. Ripetibile.'},p:{k:[0.1,0.3],max:30,note:'In 10–15 min.'}},
+ {t:'Analgesia intranasale',r:'IN (MAD)',u:'mg',c:[[50,'50 mg/mL']],
+  a:{k:[0.5,1],max:50,note:'Max 1 mL per narice: dividere il volume.'},p:{k:[0.5,1],max:50,note:'Max 0,5–1 mL per narice.'}},
+ {t:'Induzione RSI',r:'EV',u:'mg',c:[[10,'10 mg/mL (diluita)'],[50,'50 mg/mL']],
+  a:{k:[1,2],note:'Nel paziente in shock ridurre a 0,5–1 mg/kg.'},p:{k:[1,2],note:'Nel paziente in shock ridurre a 0,5–1 mg/kg.'}},
+ {t:'Sedazione procedurale',r:'EV',u:'mg',c:[[10,'10 mg/mL (diluita)'],[50,'50 mg/mL']],
+  a:{k:[0.5,1],note:'In 30–60 s. Boli successivi 0,25–0,5 mg/kg.'},p:{k:[1,1.5],note:'In 30–60 s. Boli successivi 0,5 mg/kg.'}},
+ {t:'Sedazione / agitazione',r:'IM',u:'mg',c:[[50,'50 mg/mL']],
+  a:{k:[4,5],max:500},p:{k:[4,5],note:'Ripetibile 2–4 mg/kg dopo 10 min.'}}]},
+{id:'fentanyl',n:'Fentanyl',cat:'Analgesici e sedativi',ind:[
+ {t:'Analgesia',r:'EV',u:'mcg',c:[[50,'50 mcg/mL (fiala)'],[10,'10 mcg/mL (diluita)']],
+  a:{k:[0.5,1],max:100,note:'Ripetibile ogni 5–10 min titolando.'},p:{k:[0.5,1],max:100,note:'Ripetibile ogni 5–10 min.'}},
+ {t:'Analgesia intranasale',r:'IN (MAD)',u:'mcg',c:[[50,'50 mcg/mL']],
+  a:{k:[1.5],max:100,note:'Seconda dose 0,5–1 mcg/kg dopo 10 min.'},p:{k:[1.5],max:100,note:'Seconda dose 0,5–1 mcg/kg dopo 10 min.'}},
+ {t:'Induzione RSI',r:'EV',u:'mcg',c:[[50,'50 mcg/mL']],
+  a:{k:[1,3],note:'Ridurre o omettere se instabile.'},p:{k:[1,3],note:'Ridurre o omettere se instabile.'}}]},
+{id:'adrenalina',n:'Adrenalina',cat:'Cardiovascolari · Rianimazione · Antiallergici',ind:[
+ {t:'Arresto cardiaco',r:'EV / IO',u:'mg',c:[[0.1,'0,1 mg/mL (1 mg in 10 mL)'],[1,'1 mg/mL (fiala pura)']],
+  a:{f:[1],note:'Ogni 3–5 min. Ritmi non defibrillabili: subito; FV/TV: dopo il 3° shock.'},
+  p:{k:[0.01],max:1,note:'= 10 mcg/kg. Ogni 3–5 min.'}},
+ {t:'Anafilassi',r:'IM (coscia)',u:'mg',c:[[1,'1 mg/mL (1:1000)']],
+  a:{f:[0.5],note:'Ripetibile dopo 5 min se non migliora.'},
+  p:{k:[0.01],max:0.5,note:'Per età (ERC): <6 anni 0,15 mg · 6–12 anni 0,3 mg · >12 anni 0,5 mg. Ripetibile dopo 5 min.'}},
+ {t:'Push-dose',r:'EV',u:'mcg',c:[[10,'10 mcg/mL (1 mg in 100 mL)']],
+  a:{f:[10,20],note:'Ogni 2–5 min, ponte verso l’infusione.'}},
+ {t:'Infusione continua',r:'EV · pompa',u:'mcg',inf:1,c:[[100,'100 mcg/mL (5 mg in 50 mL)'],[20,'20 mcg/mL (1 mg in 50 mL)'],[60,'60 mcg/mL (3 mg in 50 mL)']],
+  a:{k:[0.05,0.5],note:'Titolare su PAM. Preferire accesso centrale.'},p:{k:[0.05,1],note:'Titolare su perfusione e PA.'}}]},
+{id:'amiodarone',n:'Amiodarone',cat:'Cardiovascolari · Rianimazione',ind:[
+ {t:'FV/TV senza polso · dopo 3° shock',r:'EV / IO',u:'mg',c:[[50,'50 mg/mL (fiala 150 mg/3 mL)']],
+  a:{f:[300],note:'Bolo, diluibile in G5% a 20 mL.'},p:{k:[5],max:300}},
+ {t:'FV/TV senza polso · dopo 5° shock',r:'EV / IO',u:'mg',c:[[50,'50 mg/mL (fiala 150 mg/3 mL)']],
+  a:{f:[150]},p:{k:[5],max:150}},
+ {t:'Tachiaritmia con polso',r:'EV',u:'mg',c:[[50,'50 mg/mL (fiala 150 mg/3 mL)']],
+  a:{f:[300],note:'In 10–20 min in G5%, poi 900 mg in 24 h. Solo glucosata.'},
+  p:{k:[5],max:300,note:'In 20–60 min in G5%. Consulenza cardiologica.'}}]},
+{id:'atropina',n:'Atropina',cat:'Cardiovascolari',ind:[
+ {t:'Bradicardia sintomatica',r:'EV',u:'mg',c:[[0.5,'0,5 mg/mL'],[1,'1 mg/mL']],
+  a:{f:[0.5],note:'ERC: ogni 3–5 min fino a 3 mg totali (AHA: 1 mg).'},
+  p:{k:[0.02],max:0.5,note:'= 20 mcg/kg. Alcuni protocolli (APLS) prevedono dose minima 0,1 mg.'}}]},
+{id:'salbutamolo',n:'Salbutamolo',cat:'Respiratori',ind:[
+ {t:'Broncospasmo · aerosol',r:'Nebulizzato',u:'mg',c:[[5,'5 mg/mL (soluzione)']],
+  a:{f:[5],note:'Range 2,5–5 mg. Diluire a 4 mL con NaCl 0,9%, O₂ 6–8 L/min. Ripetibile ogni 20 min.'},
+  p:{fn:w=>w<20?[2.5]:[2.5,5],note:'<5 anni (~<20 kg) 2,5 mg; ≥5 anni 2,5–5 mg. Diluire a 4 mL.'}},
+ {t:'Broncospasmo · spray',r:'MDI + distanziatore',u:'puff',
+  a:{f:[4,10],note:'100 mcg/puff. Ogni 20 min nella prima ora.'},
+  p:{fn:w=>w<20?[6]:[12],note:'100 mcg/puff. <20 kg 6 puff, ≥20 kg 12 puff. Ogni 20 min nella prima ora.'}},
+ {t:'Asma grave · bolo',r:'EV lenta',u:'mcg',c:[[500,'500 mcg/mL (fiala)'],[50,'50 mcg/mL (diluita)']],
+  a:{f:[250],note:'In 5–10 min. Monitorare K⁺ e lattati.'},
+  p:{k:[15],max:250,note:'In 10 min, poi 1–5 mcg/kg/min. Monitorare K⁺.'}}]},
+{id:'paracetamolo',n:'Paracetamolo',cat:'Pediatrici · Analgesia',ind:[
+ {t:'Febbre / dolore',r:'EV in 15 min',u:'mg',c:[[10,'10 mg/mL (flacone)']],
+  a:{fn:w=>w>50?[1000]:[15*w],note:'>50 kg: 1 g ogni 6 h, max 4 g/die. 33–50 kg: 15 mg/kg, max 3 g/die.'},
+  p:{fn:w=>w<10?[7.5*w]:w>50?[1000]:[15*w],note:'<10 kg: 7,5 mg/kg (max 30 mg/kg/die). 10–50 kg: 15 mg/kg ogni 6 h (max 60 mg/kg/die). Intervallo minimo 4 h.'}},
+ {t:'Febbre / dolore',r:'OS',u:'mg',c:[[24,'Sciroppo 120 mg/5 mL'],[100,'Gocce 100 mg/mL']],
+  a:{f:[1000],note:'Ogni 6–8 h, max 3–4 g/die.'},
+  p:{k:[15],max:1000,note:'Ogni 6 h, max 60 mg/kg/die (80 mg/kg/die per breve periodo su prescrizione).'}},
+ {t:'Febbre / dolore',r:'Rettale',u:'mg',
+  p:{k:[15,20],max:1000,note:'Ogni 6 h, max 60 mg/kg/die. Usare la supposta più vicina senza superare la dose (62,5 · 125 · 250 · 500 mg).'}}]},
+{id:'glucosio',n:'Glucosio',cat:'Elettroliti e soluzioni',ind:[
+ {t:'Ipoglicemia',r:'EV',u:'g',c:[[0.1,'G10% (0,1 g/mL)'],[0.33,'G33% (0,33 g/mL)'],[0.5,'G50% (0,5 g/mL)']],
+  a:{f:[15,25],note:'Ricontrollare la glicemia dopo 10–15 min. Soluzioni >10% in vena grossa: rischio flebite. Senza accesso: glucagone 1 mg IM.'},
+  p:{k:[0.2,0.3],max:25,note:'= 2–3 mL/kg di G10%. In pediatria usare solo G10%. Neonato: 0,2 g/kg (2 mL/kg G10%).'}}]},
+{id:'ceftriaxone',n:'Ceftriaxone',cat:'Antibiotici in emergenza',ind:[
+ {t:'Sepsi / meningite',r:'EV',u:'mg',c:[[100,'100 mg/mL (1 g in 10 mL)'],[40,'40 mg/mL (2 g in 50 mL, in 30 min)']],
+  a:{f:[2000],note:'Meningite: 2 g ogni 12 h. Non in Y con soluzioni contenenti calcio (Ringer lattato).'},
+  p:{k:[80,100],max:2000,note:'Meningite: 100 mg/kg (max 4 g/die). Controindicato nel neonato con iperbilirubinemia o in terapia con calcio EV.'}}]}
+];
+Object.assign(MEUAL,{"morfina": "oppioide", "ketamina": "ketanest ketalar", "fentanyl": "fentanest oppioide", "adrenalina": "epinefrina", "amiodarone": "cordarone", "atropina": "", "salbutamolo": "broncovaleas ventolin", "paracetamolo": "tachipirina perfalgan acetaminofene", "glucosio": "glucosata destrosio ipoglicemia", "ceftriaxone": "rocefin"});
+/* farmaco, modalità, indicazioni (indice in farmaci_meu), capitolo, blocco esistente (null = nuovo blocco in fondo al capitolo) */
+const PLAN=[
+ ['ketamina','a',[1],'analgesia','KETAMINA'],
+ ['fentanyl','a',[2],'analgesia','FENTANYL'],
+ ['ketamina','a',[3],'sedativi','KETAMINA'],
+ ['adrenalina','a',[0,1,2],'inotropi','ADRENALINA'],
+ ['amiodarone','a',[0,1],'farmaci-vari','AMIODARONE'],
+ ['atropina','a',[0],'farmaci-vari',null],
+ ['salbutamolo','a',[0,1,2],'farmaci-vari',null],
+ ['paracetamolo','a',[0,1],'farmaci-vari',null],
+ ['glucosio','a',[0],'farmaci-vari',null],
+ ['ceftriaxone','a',[0],'farmaci-vari',null],
+ ['adrenalina','p',[3],'epals','ADRENALINA'],
+ ['amiodarone','p',[2],'epals','AMIODARONE'],
+ ['morfina','p',[0],'pediatria-farmaci',null],
+ ['ketamina','p',[0,1,3],'pediatria-farmaci',null],
+ ['fentanyl','p',[0,1],'pediatria-farmaci',null],
+ ['salbutamolo','p',[1,2],'pediatria-farmaci','SALBUTAMOLO (BRONCOVALEAS)'],
+ ['paracetamolo','p',[2],'pediatria-farmaci','PARACETAMOLO']];
 
 /* INOTROPI E VASOPRESSORI */
 {const P=()=>g('ino_P');const mk='mcg/kg/min';
@@ -477,10 +580,12 @@ const ideal=(E)=>T('',[
  {l:'PESO IDEALE (Età 3-6 mesi)',f:()=>(E()+9)/2,u:'kg',c:'F4'},
  {l:'PESO IDEALE (età 1-6 anni)',f:()=>E()*2+8,u:'kg',c:'F5'},
  {l:'PESO IDEALE (età 7-12 anni)',f:()=>(E()*7-5)/2,u:'kg',c:'F6'}]);
-const pedHead=(p,eta)=>[{id:p+'_E',l:'ETÀ',def:eta,hint:'(Se <12 mesi si mettono i mesi)'},{id:p+'_P',l:'PESO PAZIENTE',req:1}];
+const ageE=p=>{const tm=g(p+'_Ea')*12+g(p+'_Em');return tm<12?tm:tm/12};
+const ageY=p=>{if(!el(p+'_Ea').value.trim()&&!el(p+'_Em').value.trim())return null;return (g(p+'_Ea')*12+g(p+'_Em'))/12};
+const pedHead=(p,eta)=>[{id:p+'_Ea',l:'ETÀ (anni)',def:eta,sm:1},{id:p+'_Em',l:'ETÀ (mesi)',def:'',sm:1},{id:p+'_P',l:'PESO PAZIENTE',req:1}];
 
 /* PALS */
-{const P=()=>g('pa_P'),E=()=>g('pa_E');
+{const P=()=>g('pa_P'),E=()=>ageE('pa');
 CH.push({id:'epals',sheet:'EPALS',xl:'PALS',title:'EPALS',head:pedHead('pa',5),blocks:[
 ideal(E),
 T('ADRENALINA',[
@@ -538,7 +643,7 @@ T('DIMENSIONE TUBO',[
  {d:'Lunghezza tubo ET per via nasale (dalle narici)',f:()=>15+(E()/2),u:'cm',c:'E82'}])]});}
 
 /* PEDIATRIA ANTIBIOTICI */
-{const P=()=>g('pab_P'),E=()=>g('pab_E');
+{const P=()=>g('pab_P'),E=()=>ageE('pab');
 const amox=()=>P()*g('pab_amo'),aug=()=>P()*g('pab_aug'),cef=()=>P()*g('pab_cef'),cip=()=>P()*g('pab_cip'),cla=()=>P()*15;
 CH.push({id:'pediatria-antibiotici',sheet:'PEDIATRIA ANTIBIOTICI',title:'ANTIBIOTICI PEDIATRIA',head:pedHead('pab',9),blocks:[
 ideal(E),
@@ -578,7 +683,7 @@ T('CLARITROMICINA',[
  {f:()=>cla()/50/2,u:'ml (dose (50 mg/ml)',c:'E51'}])]});}
 
 /* PEDIATRIA FARMACI */
-{const P=()=>g('pf_P'),E=()=>g('pf_E');
+{const P=()=>g('pf_P'),E=()=>ageE('pf');
 const par=()=>g('pf_par')*P();
 CH.push({id:'pediatria-farmaci',sheet:'PEDIATRIA FARMACI',title:'PEDIATRIA FARMACI',head:pedHead('pf',9),blocks:[
 ideal(E),
@@ -609,7 +714,22 @@ T('PARACETAMOLO',[
 T('SALBUTAMOLO (BRONCOVALEAS)',[
  {d:'Broncovaleas 0,5% 15 ml--->1 gtt=0,25',f:()=>0.15*P()/0.25,u:'gtt',n:'Dosaggio adulti: almeno 10 gtt (2,5 mg)',c:'E43'},
  {n:'Dosaggio pediatrico: 0,15 mg/kg/dose (10 gtt se peso>15)'}]),
-...meuSorted().filter(d=>d.ind.some(i=>i.p)).map(d=>meuBlock(d,'p',P))]});}
+...meuSorted().filter(d=>d.ind.some(i=>i.p)).map(d=>meuBlock(d,'p',P,()=>ageY('pf')))]});}
+
+/* aggiunta delle indicazioni mancanti (PLAN) */
+{const W={inotropi:['ino_P'],analgesia:['an_P'],sedativi:['se_P'],'farmaci-vari':['fv_P'],epals:['pa_P','pa'],'pediatria-farmaci':['pf_P','pf']};
+ const add={};
+ for(const [id,mode,idx,ch,blk] of PLAN){
+  const d=MEU2.find(x=>x.id===id),c=CH.find(x=>x.id===ch),[wid,ap]=W[ch];
+  const P=()=>g(wid),A=ap?()=>ageY(ap):null;
+  if(blk){const b=c.blocks.find(x=>x.t===blk);b.rows.push({sub:'Da farmaci_meu'},...meuRows(d,mode,P,A,idx));b.al=(b.al||'')+' '+(MEUAL[id]||'')}
+  else (add[ch]=add[ch]||[]).push(meuBlock(d,mode,P,A,idx));
+ }
+ for(const ch in add){const c=CH.find(x=>x.id===ch);
+  const first=c.blocks.findIndex(b=>b.nm);
+  const merged=[...c.blocks.slice(first),...add[ch]].sort((x,y)=>x.nm.localeCompare(y.nm,'it'));
+  c.blocks=[...c.blocks.slice(0,first),...merged];}
+}
 
 /* ---------- rendering ---------- */
 const RES=[];let k=0;const XL={EPALS:'PALS'};
@@ -645,7 +765,7 @@ function eqTable(sh){
  return h;
 }
 function vnTable(sh){
- const E=()=>g('pa_E');
+ const E=()=>ageE('pa');
  const rows=[['1 mese','35 (55)','120 (175)','60 (50)','50'],['1 anno','30 (40)','110 (170)','80 (70)','70'],['2 anni','25 (30)','100 (160)',out(sh,'E55',()=>90+2*E()),out(sh,'F55',()=>70+2*E())],['6 anni','20 (25)','90 (130)','come sopra','come sopra'],['12 anni','15 (20)','80 (100)','come sopra','come sopra']];
  return `<section class="blk"><h3>VALORI NORMALI ETÀ</h3><div class="scroll"><table class="t" style="min-width:520px"><thead><tr><th></th><th>FR (max)</th><th>FC (max)</th><th>PA sist normale</th><th>PA sist min</th></tr></thead><tbody>${rows.map(r=>`<tr><th scope="row">${r[0]}</th>${r.slice(1).map((v,i)=>`<td>${i>=2&&v.startsWith('<output')?v:esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><div class="note">In trauma cranico almeno 90+(etàx2)</div></section>`;
 }
@@ -662,7 +782,7 @@ function logTable(){
  return `<section class="blk"><div class="scroll"><table class="t log"><thead><tr><th>DATA</th><th>ORA</th><th>APTT RATIO</th><th colspan="6">VELOCITÀ INFUSIONE</th><th>FIRMA MED</th><th>FIRMA INF</th></tr></thead><tbody>${b}</tbody></table></div></section>`;
 }
 function chapter(ch){
- const head=ch.head.map(h=>`<div class="hf"><label for="${h.id}">${esc(h.l)}</label>${inputHtml(h.id,h.def??'',h.req,h.txt)}${h.hint?`<small>${esc(h.hint)}</small>`:''}</div>`).join('');
+ const head=ch.head.map(h=>`<div class="hf"><label for="${h.id}">${esc(h.l)}</label>${inputHtml(h.id,h.def??'',h.req,h.txt,h.sm?' sm':'')}${h.hint?`<small>${esc(h.hint)}</small>`:''}</div>`).join('');
  const body=ch.blocks.map(b=>{
   if(b.h)return `<h2 class="grp">${esc(b.h)}</h2>`;
   if(b.eq)return eqTable(ch.sheet);
