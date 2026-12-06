@@ -129,7 +129,7 @@ main{padding:0 max(4vw,16px) 48px;max-width:1280px;margin:0 auto}
 .foot{max-width:1280px;margin:0 auto;padding:18px max(4vw,16px) 32px;border-top:2px solid var(--emk);font-size:14px;color:var(--mute)}
 </style>
 <main id="app"></main>
-<footer class="foot">I valori e i riferimenti sono aggiornati al 4/12/2026. Versione 1.6.</footer>
+<footer class="foot">I valori e i riferimenti sono aggiornati al 6/12/2026. Versione 1.7.</footer>
 <script>
 {
 const MISS=new Error('miss'),VAL=new Error('val');
@@ -151,6 +151,37 @@ function fmt(x,fm){
 const CH=[];
 const T=(t,rows)=>({t,rows});
 const H=h=>({h});
+/* Idratazione nelle ustioni (Parkland, Modified Brooke, Galveston): testo fornito dall'autore */
+const need=id=>{if(!el(id).value.trim())throw MISS;return g(id)};
+function burnBlock(p,P,ped){
+ const V=()=>4*P()*need(p+'_tbsa');
+ const left=()=>{const h=need(p+'_h');if(h>=8)throw MISS;return Math.max(V()/2-g(p+'_gv'),0)/(8-h)};
+ const mant=()=>{const w=P();return w<=10?4*w:w<=20?40+2*(w-10):60+(w-20)};
+ const rows=[
+  {l:'% TBSA ustionata',i:[p+'_tbsa','',1],n:'La TBSA include ustioni a spessore parziale e totale, non il semplice eritema'+(ped?'; nei bambini è preferibile il diagramma di Lund-Browder rispetto alla regola del nove.':'.')},
+  {d:'Parkland: volume nelle prime 24 ore = 4 mL × peso (kg) × % TBSA',f:V,u:'mL in 24 ore',n:'Cristalloidi bilanciati, generalmente Ringer lattato.'},
+  {d:'Prime 8 ore dall’ora dell’ustione (50%)',f:()=>V()/2,u:'mL',n:'Le 8 ore partono dall’ora dell’ustione, non dall’arrivo in ospedale.'},
+  {f:()=>V()/2/8,u:'mL/h (se si parte all’ora dell’ustione)'},
+  {d:'Successive 16 ore (50%)',f:()=>V()/2,u:'mL'},
+  {f:()=>V()/2/16,u:'mL/h'},
+  {l:'Ore trascorse dall’ustione',i:[p+'_h','']},
+  {l:'Fluidi già somministrati dopo l’ustione (mL)',i:[p+'_gv',''],d:'Velocità per il resto delle prime 8 ore: (50% del volume − fluidi già somministrati) / (8 − ore trascorse)',f:left,u:'mL/h',n:'Sottrarre dal volume calcolato i fluidi già somministrati dopo l’ustione.'}];
+ if(!ped)rows.push(
+  {d:'Modified Brooke: 2 mL × peso (kg) × % TBSA',f:()=>2*P()*need(p+'_tbsa'),u:'mL in 24 ore',n:'Adottata da alcuni centri per ridurre il rischio di “fluid creep”; la scelta deve seguire il protocollo del centro ustioni e la risposta del paziente.'},
+  {d:'Target diuresi 0,5 mL/kg/ora',f:()=>0.5*P(),u:'mL/h',n:'Oppure circa 30–50 mL/ora nell’adulto.'});
+ else rows.push(
+  {d:'Mantenimento 4–2–1 (in aggiunta al volume di rianimazione)',f:mant,u:'mL/h',n:'4 mL/kg/ora per i primi 10 kg, 2 mL/kg/ora per i successivi 10 kg, 1 mL/kg/ora per ogni kg oltre 20 kg. Il Ringer lattato è usato per la rianimazione; il mantenimento segue il protocollo locale, spesso con soluzione contenente glucosio.'},
+  {d:'Totale prime 8 ore (rianimazione + mantenimento)',f:()=>V()/2/8+mant(),u:'mL/h (se si parte all’ora dell’ustione)'},
+  {d:'Totale successive 16 ore (rianimazione + mantenimento)',f:()=>V()/2/16+mant(),u:'mL/h'},
+  {l:'Superficie corporea (m²)',i:[p+'_bsa',''],d:'Galveston: 5000 mL/m² × TBSA ustionata (m²) + 2000 mL/m² × superficie corporea totale',f:()=>{const b=need(p+'_bsa');return 5000*b*need(p+'_tbsa')/100+2000*b},u:'mL in 24 ore',n:'Formula usata da alcuni protocolli pediatrici.'},
+  {d:'Target diuresi 1–2 mL/kg/ora',f:()=>[P(),2*P()],u:'mL/h',n:'Nei bambini piccoli, nei lattanti e nelle ustioni elettriche o con rabdomiolisi il target può richiedere un protocollo specialistico distinto.'});
+ rows.push({sub:'Punti di sicurezza'},
+  {p:'La formula è solo la stima iniziale: la velocità si riduce o aumenta in base a diuresi oraria, pressione arteriosa, perfusione periferica, lattato, stato mentale e andamento respiratorio.'},
+  {p:'Un eccesso di fluidi aumenta il rischio di edema, sindrome compartimentale, sindrome compartimentale addominale e complicanze polmonari; una diuresi elevata non deve essere perseguita come unico obiettivo.'},
+  {p:'In caso di ustione elettrica, rabdomiolisi, lesione da inalazione, trauma associato, shock emorragico o cardiopatia è indicata la gestione con centro ustioni/rianimazione.'});
+ rows.forEach(r=>{if(r.f){r.c='NEW';r.mod=1}});
+ return {t:'IDRATAZIONE USTIONI ('+(ped?'BAMBINO':'ADULTO')+')',rows,al:'ustioni ustionato parkland brooke galveston ringer liquidi tbsa'};
+}
 /* Farmaci aggiunti da farmaci_meu (egradeci7.github.io/farmaci_meu), dati copiati senza modifiche */
 const MEU=[
 {id:'diazepam',n:'Diazepam',cat:'Neurologici',ind:[
@@ -474,7 +505,8 @@ T('PRESSIONE ARTERIOSA MEDIA (PAM)',[
  {l:'ETÀ (fino a 16 anni)',i:['bi_eta','',1],d:'PAM NORMALE PEDIATRICA',f:()=>55+1.5*g('bi_eta'),c:'E63'},
  {d:'PAM TARGET PEDIATRICA',f:()=>40+1.5*g('bi_eta'),c:'E64'}]),
 T('OSMOLARITÀ URINARIA',[
- {l:'PESO SPECIFICO URINA (ULTIME 2 CIFRE)',i:['bi_ps',40],f:()=>g('bi_ps')*35,u:'osmolarità urinaria',c:'D67'}])]});}
+ {l:'PESO SPECIFICO URINA (ULTIME 2 CIFRE)',i:['bi_ps',40],f:()=>g('bi_ps')*35,u:'osmolarità urinaria',c:'D67'}]),
+burnBlock('bu',P,false)]});}
 
 /* EPARINA */
 {const P=()=>g('ep_P');
@@ -715,6 +747,7 @@ T('PARACETAMOLO',[
 T('SALBUTAMOLO (BRONCOVALEAS)',[
  {d:'Broncovaleas 0,5% 15 ml--->1 gtt=0,25',f:()=>0.15*P()/0.25,u:'gtt',n:'Dosaggio adulti: almeno 10 gtt (2,5 mg)',c:'E43'},
  {n:'Dosaggio pediatrico: 0,15 mg/kg/dose (10 gtt se peso>15)'}]),
+burnBlock('pbu',P,true),
 ...meuSorted().filter(d=>d.ind.some(i=>i.p)).map(d=>meuBlock(d,'p',P,()=>ageY('pf')))]});}
 
 /* aggiunta delle indicazioni mancanti (PLAN) */
