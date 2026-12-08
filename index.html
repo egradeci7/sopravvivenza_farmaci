@@ -129,7 +129,7 @@ main{padding:0 max(4vw,16px) 48px;max-width:1280px;margin:0 auto}
 .foot{max-width:1280px;margin:0 auto;padding:18px max(4vw,16px) 32px;border-top:2px solid var(--emk);font-size:14px;color:var(--mute)}
 </style>
 <main id="app"></main>
-<footer class="foot">I valori e i riferimenti sono aggiornati al 6/12/2026. Versione 1.7.</footer>
+<footer class="foot">I valori e i riferimenti sono aggiornati al 8/12/2026. Versione 1.9.</footer>
 <script>
 {
 const MISS=new Error('miss'),VAL=new Error('val');
@@ -151,6 +151,118 @@ function fmt(x,fm){
 const CH=[];
 const T=(t,rows)=>({t,rows});
 const H=h=>({h});
+/* Farmaci aggiunti l'8/12/2026 */
+const NEWB=(t,rows,al)=>({t,rows:rows.map(r=>r.f?{...r,c:'NEW',mod:1}:r),al});
+const leoIno=P=>[
+NEWB('TERLIPRESSINA',[
+ {cat:'Analogo della vasopressina, vasocostrittore splancnico'},
+ {sub:'Emorragia da varici esofagee'},
+ {d:'Fiale da 1 mg',n:'Iniziare al solo sospetto clinico, senza aspettare l’endoscopia; non sospendere subito dopo l’emostasi. Durata abituale 2–5 giorni.'},
+ {l:'Boli (schema storico)',d:'Carico: 2 mg EV in 1–2 min, indipendente dal peso',s:'2 mg',n:'Mantenimento: 2 mg ogni 4 h prima dell’emostasi (o se non eseguita), 1 mg ogni 4 h dopo emostasi riuscita.'},
+ {l:'Infusione continua (Baveno VII)',d:'Bolo iniziale 2 mg EV, poi pompa a 4 mg/24h in attesa dell’endoscopia',n:'Con sanguinamento attivo: +2 mg/24h ogni 30–60 min fino all’arresto, max 12 mg/24h. Dopo l’endoscopia: minima velocità efficace, in genere 2 mg/24h (4 mg/24h se alto rischio di risanguinamento).'},
+ {sub:'Sindrome epatorenale (HRS-AKI)'},
+ {d:'Start 2 mg/24h in infusione continua, senza bolo, sempre con albumina',n:'Controllo a 48 h: obiettivo calo della creatinina ≥ 25%. Se non raggiunto, +2 mg/24h ogni 48 h, max 12 mg/24h. Stop se la creatinina torna entro +0,3 mg/dL dal basale, dopo 14 giorni senza risposta, o per ischemia o edema polmonare.'},
+ {sub:'Calcolatore infusione'},
+ {l:'Dose (mg/24h)',i:['ter_d',4],d:'4 fiale da 1 mg portate a 50 ml con SF (0,08 mg/ml)',f:()=>g('ter_d')/24/0.08,u:'ml/h'},
+ {f:()=>g('ter_d')/24,u:'mg/h'},
+ {p:'Sospendere se compaiono segni di ischemia: estremità cianotiche, dolore addominale sproporzionato, dolore toracico o alterazioni ECG.'},
+ {p:'Rischio di edema polmonare (soprattutto con l’albumina nella HRS) e di iponatriemia da diluizione: monitorare e gestire il diuretico.'}],'terlipressina varici epatorenale'),
+NEWB('EFEDRINA',[
+ {cat:'Simpaticomimetico ad azione mista (α e β)'},
+ {d:'Bolo singolo standard',s:'3–6 mg',n:'Solo in boli, mai in pompa: in infusione continua dà tachifilassi in pochi minuti. Indicata nell’ipotensione transitoria con bradicardia (post-induzione, anestesia spinale).'},
+ {d:'Siringa pronta 30 mg/10 ml (3 mg/ml), non diluire',s:'1–2 ml'},
+ {d:'Fiala 10 mg/1 ml portata a 10 ml con SF (1 mg/ml)',s:'3–6 ml'},
+ {d:'Fiala 25 mg/1 ml portata a 10 ml con SF (2,5 mg/ml)',s:'1,2–2,4 ml'},
+ {d:'Dose massima cumulativa',s:'30–50 mg',n:'Se raggiunta e il paziente resta ipoteso c’è già tachifilassi: passare alla noradrenalina in infusione.'},
+ {n:'Onset 1–2 min, picco 2–5 min, durata 10–20 min.'},
+ {p:'Da evitare nel paziente tachicardico (meglio un α1 puro come la fenilefrina), con IMAO (crisi ipertensive) e nello shock prolungato o settico, dove può non avere effetto.'}],'efedrina'),
+NEWB('FENILEFRINA',[
+ {cat:'Vasocostrittore α1 puro, senza effetto β'},
+ {d:'Siringa pre-riempita 500 mcg/10 ml (50 mcg/ml)',n:'Solo boli. Utile nell’ipotensione transitoria con FC elevata (> 120–130 bpm) o nella vasoplegia pura con cuore sano.'},
+ {l:'Bolo iniziale consigliato',s:'50 mcg',u:'1 ml',n:'Non iniziare con 100 mcg se non si conosce la risposta del paziente.'},
+ {l:'Bolo ripetibile',s:'50–100 mcg',u:'1–2 ml',n:'Ogni 2 minuti in base alla PAM.'},
+ {l:'Dose massima per singolo bolo',s:'200 mcg',u:'4 ml'},
+ {n:'Se servono più di 3 boli in 10–15 min l’ipotensione non è transitoria: passare all’infusione continua di un vasocostrittore (es. noradrenalina).'},
+ {n:'Onset < 1 min, picco 1–2 min, durata 10–20 min. Non dà tachifilassi.'},
+ {p:'Controindicata in shock cardiogeno o scompenso severo, bradicardia severa (può dare bradicardia riflessa) e con IMAO, anche fino a 15 giorni dopo la sospensione.'}],'fenilefrina'),
+NEWB('METARAMINOLO',[
+ {cat:'Vasopressore α1 dominante con lieve effetto β1'},
+ {d:'Fiala 10 mg/1 ml, mai pura: portare a 10 ml (1 mg/ml) o a 20 ml (0,5 mg/ml) con SF'},
+ {l:'Primo bolo standard',s:'1 mg',u:'1 ml a 1 mg/ml · 2 ml a 0,5 mg/ml'},
+ {l:'Primo bolo se ipotensione severa',s:'2 mg',u:'2 ml a 1 mg/ml · 4 ml a 0,5 mg/ml'},
+ {l:'Dose massima per singolo bolo',s:'2–5 mg',u:'2–5 ml a 1 mg/ml · 4–10 ml a 0,5 mg/ml'},
+ {n:'Secondo bolo: idealmente dopo 10 min (picco a 5–10 min), in emergenza almeno dopo 3–5 min. Dura 20–60 min: boli ravvicinati si sommano al picco con ipertensione prolungata.'},
+ {n:'Dopo 2–3 boli (circa 3–5 mg) con ipotensione recidivante o tachifilassi: passare alla noradrenalina in infusione.'},
+ {p:'Controindicato in shock cardiogeno, scompenso acuto e con IMAO. Con FC > 140 valutare la fenilefrina.'}],'metaraminolo'),
+NEWB('LEVOSIMENDAN',[
+ {cat:'Inodilatatore non adrenergico, calcio-sensibilizzante'},
+ {d:'1 fiala 12,5 mg/5 ml portata a 50 ml con G5% (o SF): 250 mcg/ml',n:'Nel paziente in shock o instabile non si fa il bolo di carico: partire direttamente con l’infusione.'},
+ {l:'Dose (mcg/kg/min)',i:['levo_d',0.1],f:()=>g('levo_d')*P(),u:'mcg/min'},
+ {f:()=>g('levo_d')*P()*60/250,u:'ml/h'},
+ {n:'Standard 0,1 mcg/kg/min (90% dei casi); 0,05 se già vasoplegico o con grave insufficienza epato-renale; 0,2 è il massimo ed è sconsigliato. Si titola solo a scendere.'},
+ {n:'Infusione per 24 ore, poi si spegne senza svezzamento. Effetto pieno in 6–12 h; il metabolita attivo agisce per 7–10 giorni.'},
+ {p:'Controindicato se eGFR < 30 mL/min (in questi casi valutare il milrinone). Mettere in conto la noradrenalina per la vasoplegia.'}],'levosimendan inodilatatore'),
+NEWB('MILRINONE',[
+ {cat:'Inodilatatore non adrenergico, inibitore PDE3'},
+ {d:'2 fiale da 10 mg/10 ml portate a 50 ml con SF o G5%: 400 mcg/ml',n:'Nel paziente instabile, ipoteso o in noradrenalina non si fa il bolo di carico.'},
+ {l:'Dose (mcg/kg/min)',i:['milr_d',0.25],f:()=>g('milr_d')*P(),u:'mcg/min'},
+ {f:()=>g('milr_d')*P()*60/400,u:'ml/h'},
+ {n:'Start 0,25 mcg/kg/min (se eGFR > 50). Titolazione ±0,125 ogni 4–6 h (minimo 2–4 h). Massimo 0,75 mcg/kg/min.'},
+ {sub:'Mantenimento in base all’eGFR (mL/min)'},
+ {p:'> 50: 0,375–0,75 mcg/kg/min'},{p:'40–50: 0,38–0,43 mcg/kg/min'},{p:'30–40: 0,33–0,38 mcg/kg/min'},{p:'20–30: 0,28–0,33 mcg/kg/min'},{p:'10–20: 0,23–0,28 mcg/kg/min'},{p:'< 10 (anuria o CRRT): 0,20 mcg/kg/min, partendo da 0,1–0,15'},
+ {n:'Svezzamento: −0,125 mcg/kg/min ogni 4–6 h (ogni 12–24 h se eGFR < 30), poi stop da 0,125. Più aritmogeno del levosimendan e aumenta il consumo miocardico di O2.'}],'milrinone inodilatatore'),
+NEWB('DINIKET (ISOSORBIDE DINITRATO)',[
+ {cat:'Nitrato per boli e infusione'},
+ {sub:'Boli'},
+ {d:'1 fiala 10 mg/10 ml portata a 20 ml con SF: 0,5 mg/ml'},
+ {l:'Dose bolo (mg)',i:['dnk_b',1],f:()=>g('dnk_b')/0.5,u:'ml',n:'0,5 mg minima (fragili, PAS borderline); 1 mg standard; 2 mg se PAS > 170 o nessuna risposta a 1 mg; 3 mg massima.'},
+ {n:'Onset 1–2 min, picco 3–5 min, durata 15–20 min. Non ripetere prima di 5 minuti.'},
+ {sub:'Infusione continua'},
+ {d:'2 fiale da 10 mg/10 ml portate a 50 ml: 0,4 mg/ml'},
+ {l:'Dose (mg/h)',i:['dnk_i',2],f:()=>g('dnk_i')/0.4,u:'ml/h',n:'Start 1–2 mg/h dopo i boli; 3–5 mg/h se non sono stati fatti boli, poi scendere a 1–2 mg/h. Titolazione 1–2 mg/h ogni 15–30 min, max 10 mg/h.'},
+ {n:'Svezzamento: −1–2 mg/h ogni 30–60 min fino a 1–2 mg/h, poi stop dopo altri 30–60 min. Tachifilassi oltre 24–48 h.'},
+ {p:'Controindicato in infarto inferiore o del ventricolo destro, con inibitori PDE-5 nelle 24–48 h precedenti, in stenosi aortica severa o cardiomiopatia ipertrofica ostruttiva, e con PAS < 100 mmHg.'}],'diniket isosorbide nitrato'),
+NEWB('LABETALOLO',[
+ {cat:'α1- e β-bloccante non selettivo (Trandate)'},
+ {d:'2 fiale 100 mg/20 ml pure: 200 mg in 40 ml (5 mg/ml)'},
+ {l:'Bolo',s:'10–20 mg',u:'2–4 ml',n:'In 1–2 min, ripetibile ogni 10–30 min (max cumulativo 300 mg). Avviare la pompa subito dopo il bolo (o dopo 5 min).'},
+ {l:'Dose (mg/min)',i:['lab_d',1],f:()=>g('lab_d')*60/5,u:'ml/h',n:'Attenzione: la dose è in mg al MINUTO. Range efficace 1–4 mg/min.'},
+ {n:'Urgenza standard: start 0,5–1 mg/min, ±0,5 mg/min ogni 15 min; riduzione della PAS al massimo del 20–25% nella prima ora.'},
+ {n:'Dissecazione aortica: bolo 20 mg + start 2 mg/min, PA ogni 2–3 min; obiettivo PAS < 120 e FC < 60.'},
+ {n:'Emivita 4–6 h: l’effetto persiste dopo lo spegnimento. Svezzare di 0,5–1 mg/min, non sospendere bruscamente.'},
+ {p:'Controindicato in scompenso acuto HFrEF, asma o BPCO grave, bradicardia < 50 o blocchi AV.'}],'labetalolo trandate'),
+NEWB('URAPIDIL',[
+ {cat:'α-bloccante periferico e agonista 5-HT1A centrale (Ebrantil)'},
+ {d:'2 fiale 50 mg/10 ml + 30 ml di SF o G5%: 100 mg in 50 ml (2 mg/ml). Concentrazione massima in pompa 4 mg/ml.'},
+ {l:'Bolo',s:'10–20 mg',u:'2–4 ml dalla fiala pura · 5–10 ml dalla pompa',n:'In 1–2 min; ripetibile dopo 5 min, massimo 3–4 boli.'},
+ {l:'Dose (mg/h)',i:['ura_d',10],f:()=>g('ura_d')/2,u:'ml/h',n:'Attenzione: la dose è in mg all’ORA. Start 10–15 mg/h subito dopo il bolo; range 5–20 mg/h.'},
+ {n:'Titolazione ±5 (o 2,5) mg/h ogni 10–15 min. Massimo 30–60 mg/h, ma già a 30 mg/h valutare un altro farmaco.'},
+ {n:'Sospensione: dimezzare ogni 30–60 min; prima dose di antipertensivo orale circa 1 h prima dello stop. Sospendere subito se ipotensione.'},
+ {p:'Controindicato nella coartazione aortica; cautela in stenosi aortica severa e ipovolemia; in gravidanza preferire il labetalolo.'}],'urapidil ebrantil')];
+const leoTnk=P=>{const st=()=>{const w=P();return w<60?30:w<70?35:w<80?40:w<90?45:50};return NEWB('TENECTEPLASE',[
+ {cat:'Trombolitico TNK-tPA (Metalyse)'},
+ {d:'Polvere ricostituita con la siringa della confezione: 5 mg/ml. Bolo EV diretto in 5–10 secondi, nessuna infusione.',n:'Incompatibile con la glucosata: non usarla per diluire o lavare la via.'},
+ {sub:'STEMI (sintomi < 12 h, PCI non garantita entro 120 min)'},
+ {l:'Età < 75 anni',f:st,u:'mg',n:'< 60 kg 30 mg · 60–69 kg 35 mg · 70–79 kg 40 mg · 80–89 kg 45 mg · ≥ 90 kg 50 mg (massimo)'},
+ {f:()=>st()/5,u:'ml'},
+ {l:'Età ≥ 75 anni (dose dimezzata)',f:()=>st()/2,u:'mg',n:'Massimo 25 mg'},
+ {f:()=>st()/2/5,u:'ml'},
+ {sub:'Stroke ischemico acuto'},
+ {d:'0,25 mg/kg, indipendente dall’età',f:()=>Math.min(0.25*P(),25),u:'mg',n:'Massimo 25 mg anche oltre i 100 kg'},
+ {f:()=>Math.min(0.25*P(),25)/5,u:'ml'},
+ {n:'Embolia polmonare: non approvato (off-label), solo come rescue in assenza di alteplase.'},
+ {p:'Controindicazioni assolute: pregressa emorragia intracranica o ictus di origine ignota; ictus ischemico negli ultimi 6 mesi; lesioni, neoplasie o malformazioni del SNC; trauma, chirurgia maggiore o trauma cranico nell’ultimo mese; sanguinamento gastrointestinale nell’ultimo mese; diatesi emorragica; punture non comprimibili nelle ultime 24 h; PAS > 180 e/o PAD > 110 mmHg non controllata.'},
+ {p:'Controindicazioni relative: TIA negli ultimi 6 mesi, anticoagulanti orali, gravidanza o prima settimana post-partum, epatopatia avanzata, endocardite, ulcera peptica attiva, rianimazione prolungata o traumatica.'}],'tenecteplase metalyse tnk trombolisi')};
+const leoOme=()=>({...NEWB('OMEPRAZOLO',[
+ {cat:'Inibitore di pompa protonica'},
+ {sub:'Emorragia digestiva: protocollo 80 + 8'},
+ {l:'Bolo',d:'80 mg (2 fiale da 40 mg) in 100 ml di SF, in 5–10 min',s:'80 mg'},
+ {d:'Infusione: 5 fiale da 40 mg (200 mg) portate a 50 ml con SF, mai G5%: 4 mg/ml'},
+ {l:'Dose (mg/h)',i:['ome_d',8],f:()=>g('ome_d')/4,u:'ml/h',n:'Standard 8 mg/h = 2 ml/h per 72 h dall’emostasi endoscopica.'},
+ {n:'Rifare la pompa ogni 12 h: il farmaco si degrada in soluzione.'},
+ {n:'Alternativa: 80 mg EV ogni 12 h (non inferiore all’infusione). Dopo le 72 h: 40 mg EV o per bocca 2 volte al giorno.'},
+ {n:'Indicazioni: empirico pre-endoscopia in ematemesi o melena; dopo emostasi endoscopica di lesioni ad alto rischio (Forrest Ia, Ib, IIa, IIb).'},
+ {p:'Nel sospetto di varici avviarlo comunque insieme ai vasoattivi splancnici (terlipressina, octreotide); se le varici sono confermate scendere a 40 mg al giorno.'}],'omeprazolo ipp pantoprazolo emorragia digestiva'),nm:'Omeprazolo'});
 /* Idratazione nelle ustioni (Parkland, Modified Brooke, Galveston): testo fornito dall'autore */
 const need=id=>{if(!el(id).value.trim())throw MISS;return g(id)};
 function burnBlock(p,P,ped){
@@ -388,7 +500,8 @@ T('BLU DI METILENE',[
 T('ARGIPRESSINA (EMPRESSIN)',[
  {d:'1 fl (40UI/2 ml) + 48 cc SF 0,9%--> 0,8 UI/ml',s:'0,6 UI/h',u:'0,75 ml/h',n:'IL DOSAGGIO è FISSO E INDIPENDENTE DA PESO'},
  {s:'1,2 UI/h',u:'1,50 ml/h',n:'VA BENE PER EVITARE NORA AD ALTI DOSAGGI'},
- {s:'1,8 UI/h',u:'2,25 ml/h',n:'NECROSI CUTANEA E ARTI++'}])]});}
+ {s:'1,8 UI/h',u:'2,25 ml/h',n:'NECROSI CUTANEA E ARTI++'}]),
+...leoIno(P)]});}
 
 /* ANALGESIA E EQUIANALGESIA */
 {const P=()=>g('an_P');const mdie=()=>g('an_mor')*24;
@@ -550,6 +663,7 @@ T('ALTEPLASE',[
  {f:()=>90/2,u:'ml/h',n:'EP massiva lento >65 kg: 100 mg di cui 10 in bolo (1-2 min) e i restanti in 2 ore',c:'E20'},
  {f:()=>P()*1.5,u:'mg (<65kg)',n:'EP massiva lento<65 kg: 10 mg in bolo e 1,5 mg/kg in 2 ore',c:'E21'},
  {f:()=>P()*1.5/2,u:'ml/h',c:'E22'}]),
+leoTnk(P),
 T('AMIODARONE',[
  {d:'Infusione: 4 fl 150mg/3ml +38 cc G5% o SF',f:()=>P()*5,u:'mg bolo',n:'Bolo ml: 5-7 mg/kg in 250 cc G5% da infondere in 60 min--> 250 ml/h',c:'E25'},
  {f:()=>P()*5/50,u:'ml bolo',n:'Mantenimento 24 ore: 4 fl in 50 cc a 4.2 cc/h da ripetere ogni 12 ore',c:'E26'},
@@ -605,7 +719,7 @@ T('SULPROSTONE (NALADOR)',[
  {n:'Controindicato se grave ipotensione (usa misoprostolo rettale) o donne fumatrici'}]),
 T('VERAPAMIL (ISOPTIN)',[
  {l:'DOSE INFUSIONE',i:['fv_ver',2],d:'2 fl 5mg/2 ml + 16 ml SF--> 0,5 mg/ml',f:()=>P()*0.1/0.5,u:'ml',n:'Bolo: 0,1 mg/kg in bolo lento (2-5 min)',c:'E99'}]),
-...meuSorted().map(d=>meuBlock(d,'a',P))]});}
+...meuSorted().map(d=>meuBlock(d,'a',P)),leoOme()]});}
 
 /* Peso ideale (PALS e pediatria) */
 const ideal=(E)=>T('',[
